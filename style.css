@@ -1,0 +1,16 @@
+body {
+    background-color: #f0f8ff; /* 淡藍色背景 */
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #00008b; /* 深藍色標題 */
+}
+
+button {
+    padding: 10px 20px;
+    background-color: orange;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
