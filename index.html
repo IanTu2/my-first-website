@@ -1,15 +1,29 @@
+
+
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>我的第一個網站</title>
+    <title>我的控制中心</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div style="text-align: center; padding-top: 50px;">
-        <h1>你好！這是我的網站</h1>
-        <p>我正在學習如何架設網頁。</p>
-        <button>點我一下</button>
+    <div class="container">
+        <h1>我的工作室</h1>
+        
+        <p>目前時間：<span id="clock">載入中...</span></p>
+        
+        <p>系統狀態：<span id="status">正常運作</span></p>
+
+        <button onclick="toggleTheme()">切換夜間模式</button>
     </div>
+    <div id="bubble-container"></div>
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="musicBtn" onclick="toggleMusic()">🎵</button>
+    <script src="script.js"></script>
 </body>
 </html>
+

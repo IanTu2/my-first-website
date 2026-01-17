@@ -1,16 +1,100 @@
 body {
-    background-color: #f0f8ff; /* 淡藍色背景 */
-    font-family: Arial, sans-serif;
+    font-family: 'Courier New', Courier, monospace;
+    color: #333;
+    text-align: center;
+    padding-top: 50px;
+    height: 100vh; /* 讓背景填滿整個螢幕高度 */
+    margin: 0;
+    
+    /* 1. 設定背景顏色：我們選了四種顏色混合 */
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    
+    /* 2. 放大背景：讓背景圖變成原本的 4 倍大，這樣我們才能移動它 */
+    background-size: 400% 400%;
+    
+    /* 3. 套用動畫：執行叫做 'gradientBG' 的動作，15秒跑完一次，無限循環 */
+    animation: gradientBG 15s ease infinite;
 }
 
-h1 {
-    color: #00008b; /* 深藍色標題 */
+/* 4. 定義動畫軌跡 (Keyframes) */
+@keyframes gradientBG {
+    0% {
+        background-position: 0% 50%; /* 一開始在左邊 */
+    }
+    50% {
+        background-position: 100% 50%; /* 中間跑到右邊 */
+    }
+    100% {
+        background-position: 0% 50%; /* 最後回到左邊 */
+    }
 }
 
+/* 這是你之前的夜間模式，我們保留它，但讓它覆蓋掉漸層 */
+body.dark-mode {
+    background: #1a1a1a; /* 夜間模式蓋掉漸層，變回純黑 */
+    background-size: auto; /* 重置大小 */
+    animation: none; /* 關掉動畫，或是你可以另外寫夜間的動畫 */
+    color: #69fdff;
+}
+
+/* 按鈕樣式保持不變 */
 button {
     padding: 10px 20px;
-    background-color: orange;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
     border: none;
     border-radius: 5px;
-    cursor: pointer;
+}
+/* ...上面是你原本的代碼，不要動它... */
+
+/* 泡泡的容器：固定在背景，不擋路 */
+#bubble-container {
+    position: fixed; /* 固定定位，不隨卷軸移動 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* 關鍵：放在最底層 (背景變動層的上面，文字層的下面) */
+    pointer-events: none; /* 關鍵：讓滑鼠點擊可以穿透過去，不然你按不到按鈕 */
+}
+
+/* 泡泡本體 */
+.bubble {
+    position: absolute; /* 絕對定位，這樣 JS 才能用座標控制它 */
+    background-color: rgba(255, 255, 255, 0.4); /* 半透明白色 */
+    border-radius: 50%; /* 變成圓形 */
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.5); /* 加一點內部光暈比較像泡泡 */
+    will-change: transform; /* 告訴瀏覽器這東西會一直動，優化效能 */
+}
+
+/* 夜間模式下，泡泡稍微暗一點，帶點螢光綠 */
+body.dark-mode .bubble {
+    background-color: rgba(29, 74, 197, 0.2);
+    box-shadow: inset 0 0 10px rgba(10, 219, 234, 0.3);
+}
+#musicBtn {
+    position: fixed; /* 絕對固定，不隨卷軸移動 */
+    top: 20px;       /* 距離頂部 20px */
+    right: 100px;     /* 距離右邊 20px */
+    
+    width: 50px;     /* 設定寬度 */
+    height: 50px;    /* 設定高度 */
+    border-radius: 50%; /* 變成圓形 */
+    
+    padding: 0;      /* 清除原本 button 的內距 */
+    font-size: 24px; /* 符號大小 */
+    z-index: 1000;   /* 確保它浮在所有泡泡和文字的最上面 */
+    
+    /* 讓它漂亮一點的額外設定 */
+    background-color: #ffffff;
+    color: #333;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+}
+
+#musicBtn:hover {
+    transform: scale(1.1); /* 滑鼠移上去稍微放大 */
+    background-color: #f0f0f0;
 }
