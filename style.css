@@ -1,100 +1,129 @@
+/* === 全域設定 === */
 body {
     font-family: 'Courier New', Courier, monospace;
-    color: #333;
-    text-align: center;
-    padding-top: 50px;
-    height: 100vh; /* 讓背景填滿整個螢幕高度 */
-    margin: 0;
-    
-    /* 1. 設定背景顏色：我們選了四種顏色混合 */
+    color: #333; height: 100vh; margin: 0; 
+    overflow: hidden; /* 防止整個 Body 捲動，但我們會讓內層捲動 */
     background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+}
+@keyframes gradientBG { 0% {background-position:0% 50%} 50% {background-position:100% 50%} 100% {background-position:0% 50%} }
+
+/* === 登入相關 === */
+#login-trigger {
+    position: fixed; top: 20px; right: 20px; width: 60px; height: 60px; 
+    border-radius: 50%; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.5);
+    color: white; font-size: 30px; cursor: pointer; z-index: 4000;
+    display: flex; justify-content: center; align-items: center; transition: 0.3s;
+}
+#login-trigger:hover { transform: scale(1.1); background: rgba(255,255,255,0.8); color: #333; }
+#login-view { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 5000; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); }
+.login-card { background: rgba(255,255,255,0.9); padding: 40px; border-radius: 20px; text-align: center; width: 300px; position: relative; }
+.close-login-btn { position: absolute; top: 10px; right: 15px; border: none; background: none; font-size: 20px; cursor: pointer; }
+.login-input-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.login-input-group input { padding: 10px; text-align: center; }
+
+/* === 側邊視覺提示條 === */
+#sidebar-trigger {
+    position: fixed; top: 0; left: 0; width: 15px; height: 100%;
+    background: rgba(0, 0, 0, 0.4); z-index: 9000; cursor: pointer;
+    transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;
+}
+#sidebar-trigger:hover { background: rgba(0, 0, 0, 0.7); width: 20px; }
+.trigger-hint { color: rgba(255,255,255,0.5); font-size: 10px; transform: scale(0.8); }
+
+/* === 漢堡選單按鈕 === */
+#menu-btn {
+    position: fixed; top: 15px; left: 25px; z-index: 9005; 
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+    color: white; font-size: 20px; width: 40px; height: 40px;
+    border-radius: 8px; cursor: pointer; backdrop-filter: blur(5px);
+    display: flex; justify-content: center; align-items: center;
+}
+#menu-btn:hover { background: rgba(255,255,255,0.5); }
+
+/* === 側邊導覽列 === */
+#sidebar {
+    position: fixed; top: 0; left: 0; width: 250px; height: 100%;
+    background: rgba(20, 20, 20, 0.9); backdrop-filter: blur(15px);
+    transform: translateX(-100%); transition: transform 0.4s ease;
+    z-index: 9999; color: white; display: flex; flex-direction: column;
+    padding: 70px 20px 20px 20px; box-sizing: border-box;
+    box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+}
+#sidebar.open { transform: translateX(0); }
+.user-profile { text-align: center; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+.avatar-circle { width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 10px; line-height: 60px; font-size: 30px; }
+.nav-menu { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.nav-menu li { padding: 12px 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; color: #ccc; }
+.nav-menu li:hover { background: rgba(255,255,255,0.1); color: white; padding-left: 20px; }
+.active-nav { background: rgba(255,255,255,0.15); color: white !important; font-weight: bold; border-left: 4px solid #00bcd4; }
+
+/* === View 切換與樣式 === */
+#content-area { 
+    margin-left: 0; height: 100vh; width: 100%;
+    position: relative; 
+}
+.view-section {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    padding: 20px; box-sizing: border-box; 
+    opacity: 0; pointer-events: none; transition: opacity 0.5s;
     
-    /* 2. 放大背景：讓背景圖變成原本的 4 倍大，這樣我們才能移動它 */
-    background-size: 400% 400%;
-    
-    /* 3. 套用動畫：執行叫做 'gradientBG' 的動作，15秒跑完一次，無限循環 */
-    animation: gradientBG 15s ease infinite;
+    /* ★★★ 修正捲動問題的核心 ★★★ */
+    overflow-y: auto; /* 允許垂直捲動 */
+    padding-bottom: 100px; /* 底部留白，避免按鈕擋住 */
+}
+.view-section::-webkit-scrollbar { width: 8px; }
+.view-section::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+.active-view { opacity: 1; pointer-events: auto; }
+
+/* Dashboard 樣式修正 */
+#left-panel { 
+    /* 移除 absolute，改用 relative 讓內容可以撐開高度 */
+    position: relative; 
+    margin-top: 60px; /* 避開左上角按鈕 */
+    margin-left: 20px;
+    width: 300px; 
+    display: flex; flex-direction: column; gap: 15px; 
 }
 
-/* 4. 定義動畫軌跡 (Keyframes) */
-@keyframes gradientBG {
-    0% {
-        background-position: 0% 50%; /* 一開始在左邊 */
-    }
-    50% {
-        background-position: 100% 50%; /* 中間跑到右邊 */
-    }
-    100% {
-        background-position: 0% 50%; /* 最後回到左邊 */
-    }
-}
+.glass-box { background: rgba(255,255,255,0.4); padding: 20px; border-radius: 15px; backdrop-filter: blur(5px); }
+#calendar-body { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 5px; }
+.calendar-day { padding: 5px; cursor: pointer; border-radius: 5px; }
+.calendar-day:hover { background: rgba(255,255,255,0.6); }
+.today { background: #007bff; color: white; }
+.has-note { background: rgba(255, 235, 59, 0.5); }
+.task-list { list-style:none; padding:0; font-size:13px; }
+.task-list li { padding:5px; border-bottom:1px dashed #ccc; display:flex; justify-content:space-between; cursor: pointer; }
+.task-list li:hover { background: rgba(255,255,255,0.5); }
 
-/* 這是你之前的夜間模式，我們保留它，但讓它覆蓋掉漸層 */
-body.dark-mode {
-    background: #1a1a1a; /* 夜間模式蓋掉漸層，變回純黑 */
-    background-size: auto; /* 重置大小 */
-    animation: none; /* 關掉動畫，或是你可以另外寫夜間的動畫 */
-    color: #69fdff;
-}
+/* 單字庫樣式 */
+.vocab-container { max-width: 800px; margin: 60px auto; min-height: 80vh; display: flex; flex-direction: column; }
+.vocab-header { padding-bottom: 20px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+.vocab-input-group { display: flex; gap: 10px; margin-bottom: 10px; }
+.vocab-input-group input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+.ai-btn { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 0 20px; border-radius: 8px; cursor: pointer; }
+#vocabMeaning { width: 100%; padding: 10px; height: 80px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; margin-bottom: 10px; box-sizing: border-box;}
+.add-vocab-btn { width: 100%; background: #4CAF50; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+.vocab-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; padding-top: 15px; }
+.vocab-card { background: white; border-radius: 10px; padding: 15px; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s; border-top: 5px solid #ff9800; animation: popIn 0.3s ease; }
+.vocab-card:hover { transform: translateY(-3px); }
+.v-word { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 5px; }
+.v-mean { font-size: 13px; color: #666; white-space: pre-wrap; }
+.v-del { position: absolute; top: 5px; right: 5px; border: none; background: none; cursor: pointer; color: #ccc; }
+.v-del:hover { color: red; }
+@keyframes popIn { from {opacity:0; transform: scale(0.9);} to {opacity:1; transform: scale(1);} }
 
-/* 按鈕樣式保持不變 */
-button {
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-}
-/* ...上面是你原本的代碼，不要動它... */
-
-/* 泡泡的容器：固定在背景，不擋路 */
-#bubble-container {
-    position: fixed; /* 固定定位，不隨卷軸移動 */
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1; /* 關鍵：放在最底層 (背景變動層的上面，文字層的下面) */
-    pointer-events: none; /* 關鍵：讓滑鼠點擊可以穿透過去，不然你按不到按鈕 */
-}
-
-/* 泡泡本體 */
-.bubble {
-    position: absolute; /* 絕對定位，這樣 JS 才能用座標控制它 */
-    background-color: rgba(255, 255, 255, 0.4); /* 半透明白色 */
-    border-radius: 50%; /* 變成圓形 */
-    box-shadow: inset 0 0 10px rgba(255,255,255,0.5); /* 加一點內部光暈比較像泡泡 */
-    will-change: transform; /* 告訴瀏覽器這東西會一直動，優化效能 */
-}
-
-/* 夜間模式下，泡泡稍微暗一點，帶點螢光綠 */
-body.dark-mode .bubble {
-    background-color: rgba(29, 74, 197, 0.2);
-    box-shadow: inset 0 0 10px rgba(10, 219, 234, 0.3);
-}
-#musicBtn {
-    position: fixed; /* 絕對固定，不隨卷軸移動 */
-    top: 20px;       /* 距離頂部 20px */
-    right: 100px;     /* 距離右邊 20px */
-    
-    width: 50px;     /* 設定寬度 */
-    height: 50px;    /* 設定高度 */
-    border-radius: 50%; /* 變成圓形 */
-    
-    padding: 0;      /* 清除原本 button 的內距 */
-    font-size: 24px; /* 符號大小 */
-    z-index: 1000;   /* 確保它浮在所有泡泡和文字的最上面 */
-    
-    /* 讓它漂亮一點的額外設定 */
-    background-color: #ffffff;
-    color: #333;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    transition: all 0.3s ease;
-}
-
-#musicBtn:hover {
-    transform: scale(1.1); /* 滑鼠移上去稍微放大 */
-    background-color: #f0f0f0;
-}
+/* 彈窗與泡泡 */
+#aiBtn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; font-size: 30px; border: none; background: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+.modal { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
+.modal-content { margin: 15% auto; width: 300px; text-align: center; background: white; }
+.ai-modal-content { margin: 5vh auto; width: 500px; height: 80vh; display: flex; flex-direction: column; background: rgba(255,255,255,0.95); padding: 0; }
+.chat-input-area { padding: 15px; background: white; display: flex; gap: 5px; }
+.chat-input-area input { flex:1; padding:8px; }
+.chat-msg { margin: 5px; padding: 8px; border-radius: 5px; }
+.user-msg { background: #dcf8c6; align-self: flex-end; }
+.ai-msg { background: #fff; }
+#bubble-container { position: fixed; z-index: -1; top:0; left:0; width:100%; height:100%; pointer-events: none; }
+.bubble { position: absolute; background: rgba(255,255,255,0.3); border-radius: 50%; box-shadow: inset 0 0 10px rgba(255,255,255,0.4); }
+.shake { animation: shake 0.5s; }
+@keyframes shake { 0%{transform: translateX(0);} 25%{transform: translateX(-5px);} 75%{transform: translateX(5px);} 100%{transform: translateX(0);} }

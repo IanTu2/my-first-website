@@ -1,29 +1,135 @@
-
-
 <!DOCTYPE html>
-<html>
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>我的控制中心</title>
+    <title>CyberCorp System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>我的工作室</h1>
-        
-        <p>目前時間：<span id="clock">載入中...</span></p>
-        
-        <p>系統狀態：<span id="status">正常運作</span></p>
 
-        <button onclick="toggleTheme()">切換夜間模式</button>
+    <button id="login-trigger" onclick="showLoginModal()">👤</button>
+
+    <div id="login-view" style="display: none;">
+        <div class="login-card">
+            <button class="close-login-btn" onclick="hideLoginModal()">✕</button>
+            <h1>CyberCorp</h1>
+            <p>Identity Verification</p>
+            <div class="login-input-group">
+                <input type="text" id="system-username" placeholder="Username">
+                <input type="password" id="system-password" placeholder="Password" onkeypress="handleLoginEnter(event)">
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="verifyIdentity()" style="flex: 1;">Login</button>
+                    <button onclick="registerUser()" style="flex: 1; background-color: #555;">Register</button>
+                </div>
+            </div>
+            <p id="login-msg"></p>
+        </div>
     </div>
-    <div id="bubble-container"></div>
-    <audio id="bgMusic" loop>
-        <source src="music.mp3" type="audio/mpeg">
-    </audio>
 
-    <button id="musicBtn" onclick="toggleMusic()">🎵</button>
+    <div id="main-system" style="display: none;">
+        
+        <div id="sidebar-trigger" title="滑鼠移至此處展開選單">
+            <div class="trigger-hint">➤</div>
+        </div>
+
+        <button id="menu-btn" onclick="toggleSidebar()">☰</button>
+
+        <div id="sidebar">
+            <div class="user-profile">
+                <div class="avatar-circle">👤</div>
+                <div id="sidebar-username">User</div>
+                <div id="sidebar-role" style="font-size: 12px; color: #aaa;">Role</div>
+            </div>
+            <ul class="nav-menu">
+                <li onclick="switchView('dashboard')" class="active-nav">🏠 儀表板</li>
+                <li onclick="switchView('vocab')">📖 單字庫</li>
+                <li onclick="openSettings()" id="nav-setting">⚙️ 系統設定</li>
+                <li onclick="logout()" style="color: #ff6b6b; margin-top: auto;">🚪 登出</li>
+            </ul>
+        </div>
+
+        <div id="content-area">
+            
+            <div id="view-dashboard" class="view-section active-view">
+                <div id="left-panel">
+                    <div class="glass-box">
+                        <h1>我的工作室</h1>
+                        <p>時間：<span id="clock">--:--:--</span></p>
+                    </div>
+                    <div class="glass-box">
+                        <div id="calendar-header">
+                            <button onclick="changeMonth(-1)">&#10094;</button> 
+                            <span id="month-year">Loading...</span>
+                            <button onclick="changeMonth(1)">&#10095;</button>
+                        </div>
+                        <div id="calendar-body"></div>
+                    </div>
+                    
+                    <div class="glass-box" id="upcoming-box">
+                        <h3>📅 近期事項</h3>
+                        <div class="task-group">
+                            <h4>今明兩天</h4>
+                            <ul id="list-today-tomorrow" class="task-list"></ul>
+                        </div>
+                        <div class="task-group">
+                            <h4>一周內</h4>
+                            <ul id="list-week" class="task-list"></ul>
+                        </div>
+                        <div class="task-group">
+                            <h4>一個月內</h4> <ul id="list-month" class="task-list"></ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="view-vocab" class="view-section" style="display: none;">
+                <div class="glass-box vocab-container">
+                    <div class="vocab-header">
+                        <h2>📖 智慧單字庫</h2>
+                        <div class="vocab-input-group">
+                            <input type="text" id="vocabWord" placeholder="輸入單字 (例如: Serendipity)...">
+                            <button onclick="askAiDefine()" class="ai-btn">✨ AI 解析</button>
+                        </div>
+                        <textarea id="vocabMeaning" placeholder="解釋與例句..."></textarea>
+                        <button onclick="addVocab()" class="add-vocab-btn">＋ 加入單字卡</button>
+                    </div>
+                    <div id="vocab-grid" class="vocab-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <button id="aiBtn" onclick="openAiModal()">🤖</button>
+
+        <div id="noteModal" class="modal">
+            <div class="glass-box modal-content">
+                <h2 id="modalDate">日期</h2>
+                <div class="input-group">
+                    <input type="text" id="newTaskInput" placeholder="輸入事項..." onkeypress="handleEnter(event)">
+                    <button onclick="addTaskItem()">＋</button>
+                </div>
+                <ul id="modalTaskList" class="todo-list"></ul>
+                <div class="modal-buttons">
+                    <button onclick="saveNote()" style="background:#4CAF50;">儲存</button>
+                    <button onclick="closeModal()" style="background:#888;">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="aiModal" class="modal">
+            <div class="glass-box ai-modal-content">
+                <div class="ai-header"><h3>🤖 AI 助手</h3><button onclick="closeAiModal()" class="close-icon">✕</button></div>
+                <div id="chat-history"><div class="system-msg">連線成功...</div></div>
+                <div class="chat-input-area">
+                    <input type="text" id="user-input" placeholder="輸入指令..." onkeypress="handleChatEnter(event)">
+                    <button onclick="sendMessage()">發送</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <div id="bubble-container"></div>
     <script src="script.js"></script>
 </body>
 </html>
-
